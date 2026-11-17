@@ -206,13 +206,13 @@ describe("⑧ 방어", () => {
     expect(created).toHaveLength(0);
   });
 
-  it("free 사용자의 createCheckout은 Checkout Session 생성(USD 1000 월 반복·userId 표식)", async () => {
+  it("free 사용자의 createCheckout은 Checkout Session 생성(USD 300 월 반복·userId 표식)", async () => {
     expect(await provider().createCheckout(userId)).toEqual({ url: "https://checkout.stripe.test/s1" });
     const p = created[0] as Record<string, any>;
     expect(p.mode).toBe("subscription");
     expect(p.client_reference_id).toBe(userId);
     expect(p.subscription_data.metadata.userId).toBe(userId);
-    expect(p.line_items[0].price_data).toMatchObject({ currency: "usd", unit_amount: 1000, recurring: { interval: "month" } });
+    expect(p.line_items[0].price_data).toMatchObject({ currency: "usd", unit_amount: 300, recurring: { interval: "month" } });
     expect(p.customer).toBeUndefined();
     expect(p.success_url).toContain("/billing/success?session_id={CHECKOUT_SESSION_ID}");
   });

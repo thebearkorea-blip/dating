@@ -83,7 +83,7 @@ export const en = {
   // AI 고지(온보딩·설정·개인정보)
   "ai.notice": "He is an AI character.",
   // 결제(설정·페이월). 가격은 제품별 값
-  "billing.price": "$10 / month",
+  "billing.price": "$3 / month",
   "billing.features": "100 messages a day · photos",
   "billing.noGrowth": "Payments never affect his growth.",
   "billing.subscribe": "Subscribe",
@@ -179,7 +179,7 @@ export const en = {
   "land.photoAlt": "A photo of {name}, an AI character",
   "land.pricingTitle": "Pricing",
   "land.priceFree": "Free: 5 messages a day",
-  "land.pricePaid": "$10 / month: 100 messages a day",
+  "land.pricePaid": "$3 / month: 100 messages a day",
   "land.faqTitle": "FAQ",
   "land.faq1.q": "Is he an AI?",
   "land.faq1.a": "Yes. He is an AI character, not a real person, and he will always tell you so if you ask.",

@@ -10,7 +10,7 @@ import { FREE_DAILY_QUOTA } from "../engine/quota.js";
 import { PAID_DAILY_QUOTA, type BillingProvider } from "./provider.js";
 
 const PAID_STATUSES = new Set(["active", "trialing", "past_due"]);
-const PRICE_CENTS = 1000;
+const PRICE_CENTS = 300;
 
 export class WebhookSignatureError extends Error {}
 
