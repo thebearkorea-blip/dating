@@ -1,4 +1,5 @@
 # 시크릿은 Vercel env CRON_SECRET과 같은 값이어야 하며 `gh secret set CRON_SECRET --repo thebearkorea-blip/dating`로 넣는다.
+# JP 배포: 저장소 변수 JP_APP_URL(예 https://example.vercel.app, 끝 슬래시 없이)과 시크릿 JP_CRON_SECRET. 변수가 비면 JP 호출은 건너뛴다.
 # Actions 스케줄은 수 분 지연될 수 있다.
 name: proactive-tick
 
@@ -13,11 +14,21 @@ jobs:
   tick:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      US_SECRET: ${{ secrets.CRON_SECRET }}
+      JP_URL: ${{ vars.JP_APP_URL }}
+      JP_SECRET: ${{ secrets.JP_CRON_SECRET }}
     steps:
       - name: Check secret
         run: |
-          if [ -z "${{ secrets.CRON_SECRET }}" ]; then echo "CRON_SECRET missing"; exit 1; fi
-      - name: Call proactive tick
+          if [ -z "$US_SECRET" ]; then echo "CRON_SECRET missing"; exit 1; fi
+      - name: Call proactive tick (US)
         run: |
-          curl -fsS -m 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" https://onday-blush.vercel.app/api/cron/proactive
+          curl -fsS -m 60 -H "Authorization: Bearer $US_SECRET" https://onday-blush.vercel.app/api/cron/proactive
+          echo
+      - name: Call proactive tick (JP)
+        if: ${{ !cancelled() && vars.JP_APP_URL != '' }}
+        run: |
+          if [ -z "$JP_SECRET" ]; then echo "JP_CRON_SECRET missing"; exit 1; fi
+          curl -fsS -m 60 -H "Authorization: Bearer $JP_SECRET" "$JP_URL/api/cron/proactive"
           echo

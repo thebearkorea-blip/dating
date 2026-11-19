@@ -7,10 +7,10 @@ import { entitlements } from "../db/schema/billing";
 import { users } from "../db/schema/personal";
 import { recordEvent } from "../engine/events.js";
 import { FREE_DAILY_QUOTA } from "../engine/quota.js";
+import { getPrice } from "../product/index.js";
 import { PAID_DAILY_QUOTA, type BillingProvider } from "./provider.js";
 
 const PAID_STATUSES = new Set(["active", "trialing", "past_due"]);
-const PRICE_CENTS = 300;
 
 export class WebhookSignatureError extends Error {}
 
@@ -116,12 +116,13 @@ export function createStripeProvider(db: Db, client?: StripeClient): BillingProv
       const row = await findRow(db, userId);
       if (row?.plan === "paid" && row.stripeStatus && PAID_STATUSES.has(row.stripeStatus)) return { url: "/settings" };
       const base = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+      const price = getPrice();
       const session = await stripe().checkout.sessions.create({
         mode: "subscription",
         line_items: [
           {
             quantity: 1,
-            price_data: { currency: "usd", unit_amount: PRICE_CENTS, recurring: { interval: "month" }, product_data: { name: "Premium" } },
+            price_data: { currency: price.currency, unit_amount: price.amount, recurring: { interval: "month" }, product_data: { name: "Premium" } },
           },
         ],
         client_reference_id: userId,

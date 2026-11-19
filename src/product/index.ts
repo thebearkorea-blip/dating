@@ -24,6 +24,15 @@ export function getAvatarUrl(p: Product = getProduct()): string | null {
   return AVATAR_URLS[p];
 }
 
+/** 제품별 월 구독 가격. jpy는 소수 단위가 없는 통화라 amount 500 = 500엔(Stripe unit_amount도 그대로, 100으로 나누지 않는다). */
+export const PRICES: Record<Product, { amount: number; currency: "usd" | "jpy" }> = {
+  us: { amount: 300, currency: "usd" },
+  jp: { amount: 500, currency: "jpy" },
+};
+export function getPrice(p: Product = getProduct()): { amount: number; currency: "usd" | "jpy" } {
+  return PRICES[p];
+}
+
 /** html lang 값. */
 export function getLang(p: Product = getProduct()): "en" | "ja" {
   return p === "jp" ? "ja" : "en";

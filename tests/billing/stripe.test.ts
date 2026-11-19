@@ -217,6 +217,17 @@ describe("⑧ 방어", () => {
     expect(p.success_url).toContain("/billing/success?session_id={CHECKOUT_SESSION_ID}");
   });
 
+  it("jp 제품의 createCheckout은 JPY 500(소수 단위 없음)", async () => {
+    vi.stubEnv("PRODUCT", "jp");
+    try {
+      await provider().createCheckout(userId);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    const p = created[0] as Record<string, any>;
+    expect(p.line_items[0].price_data).toMatchObject({ currency: "jpy", unit_amount: 500, recurring: { interval: "month" } });
+  });
+
   it("해지된 사용자의 재결제는 저장된 customer를 재사용", async () => {
     await applyCheckoutSession(db, "cs_1", userId, fake);
     subs.sub_1 = sub({ id: "sub_1", status: "canceled" });
