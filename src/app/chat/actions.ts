@@ -4,12 +4,11 @@ import { after } from "next/server";
 import { getCurrentUser } from "@/auth/index";
 import { now as clockNow } from "@/clock";
 import { getDb } from "@/db/client";
-import { generateReplyFor, recordUserMessage } from "@/engine/chat";
-import { isUuid } from "@/engine/chat-view";
+import { sendUserMessage } from "@/engine/app-core";
 import { rateMessageCore } from "@/engine/ratings";
 import { setUserReaction } from "@/engine/reactions";
 import { handleReconcile } from "@/engine/reconcile";
-import { BURST_LIMIT, recentUserMessageCount, reportReply } from "@/engine/support";
+import { reportReply } from "@/engine/support";
 
 /**
  * 어떤 예외든 삼킨다. 앱은 에러 화면을 보이지 않는다(화면은 그대로).
@@ -20,24 +19,11 @@ import { BURST_LIMIT, recentUserMessageCount, reportReply } from "@/engine/suppo
  */
 export async function sendMessage(text: string, id: string, replyTo?: string | null): Promise<{ ok: boolean; limited?: boolean }> {
   try {
-    if (typeof id !== "string" || !isUuid(id)) return { ok: false };
-    if (replyTo != null && (typeof replyTo !== "string" || !isUuid(replyTo))) return { ok: false };
     const user = await getCurrentUser();
     if (!user) return { ok: false };
-    // 연타 제한(W4): 최근 60초에 이미 BURST_LIMIT개를 보냈으면 저장하지 않는다. 클라이언트는 글자를 남기고 안내한다.
-    if ((await recentUserMessageCount(getDb(), user.id, clockNow())) >= BURST_LIMIT) return { ok: false, limited: true };
-    const r = await recordUserMessage({ db: getDb() }, user.id, String(text), id, replyTo ?? null);
-    if (r.status === "duplicate") return { ok: true };
-    if (r.status === "ok") {
-      after(async () => {
-        try {
-          await generateReplyFor({ db: getDb() }, user.id, r.relId, r.userMsgId, String(text));
-        } catch (e) {
-          console.error("generateReplyFor failed", e);
-        }
-      });
-    }
-    return { ok: true };
+    const { result, reply } = await sendUserMessage(getDb(), user.id, text, id, replyTo);
+    if (reply) after(reply);
+    return result;
   } catch {
     return { ok: false };
   }

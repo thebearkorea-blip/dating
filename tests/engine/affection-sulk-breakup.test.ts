@@ -389,10 +389,10 @@ describe("보상 이벤트", () => {
 
 describe("affection 숫자 비노출", () => {
   const files = (dir: string): string[] => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? files(join(dir, f)) : [join(dir, f)]));
-  it("src/app은 숫자를 읽지 않는다: engine/affection import 없음, affection 언급은 가입 시 0으로 초기화하는 한 곳뿐", () => {
+  it("src/app은 숫자를 읽지 않는다: affection 언급 없음, 공유 가입 로직(engine/app-core.ts)의 언급은 가입 시 0으로 초기화하는 한 곳뿐", () => {
     const hits = files("src/app").filter((f) => readFileSync(f, "utf8").toLowerCase().includes("affection"));
-    expect(hits).toEqual([join("src", "app", "onboarding", "actions.ts")]);
-    expect(readFileSync(hits[0]!, "utf8").match(/affection[^\n]*/gi)?.every((l) => /affection: 0/.test(l))).toBe(true);
+    expect(hits).toEqual([]);
+    expect(readFileSync(join("src", "engine", "app-core.ts"), "utf8").match(/affection[^\n]*/gi)?.every((l) => /affection: 0/.test(l))).toBe(true);
     for (const f of files("src/app")) expect(readFileSync(f, "utf8"), f).not.toMatch(/engine\/affection/);
   });
   it("persona 프롬프트에 애정 수치·profile 수치가 없다", async () => {
