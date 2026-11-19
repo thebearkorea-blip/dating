@@ -3,7 +3,7 @@ import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { Him } from "@/api/types";
 import { useApp } from "@/state/AppProvider";
-import { s } from "@/strings.ja";
+import { s } from "@/strings";
 import { radius, space } from "@/theme/tokens";
 import { useColors } from "@/theme/useTheme";
 import { AppText } from "@/ui/AppText";

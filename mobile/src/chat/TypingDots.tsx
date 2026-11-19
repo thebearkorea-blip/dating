@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { Animated, Easing, View } from "react-native";
 import { radius, space } from "@/theme/tokens";
 import { useColors } from "@/theme/useTheme";
-import { s } from "@/strings.ja";
+import { s } from "@/strings";
 
 /** 그가 입력 중일 때 말풍선 모양 안의 점 3개. */
 export function TypingDots() {

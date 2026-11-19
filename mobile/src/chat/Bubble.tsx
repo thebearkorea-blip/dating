@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Image, Pressable, View, type ImageSourcePropType } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { clock } from "@/lib/time";
-import { s } from "@/strings.ja";
+import { s } from "@/strings";
 import { useApp } from "@/state/AppProvider";
 import { radius, space } from "@/theme/tokens";
 import { useColors } from "@/theme/useTheme";

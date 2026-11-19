@@ -1,6 +1,6 @@
 import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { s } from "@/strings.ja";
+import { s } from "@/strings";
 import { fonts } from "@/theme/tokens";
 import { useColors } from "@/theme/useTheme";
 

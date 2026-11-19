@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Keyboard, Pressable, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { s } from "@/strings.ja";
+import { s } from "@/strings";
 import { fonts, space, typography } from "@/theme/tokens";
 import { useColors } from "@/theme/useTheme";
 import { AppText } from "@/ui/AppText";

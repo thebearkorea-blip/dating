@@ -4,6 +4,8 @@ import Constants from "expo-constants";
 export const env = {
   /** 1 이면 서버 없이 가짜 데이터로 전 화면이 돈다(시뮬레이터 확인용). */
   mock: process.env.EXPO_PUBLIC_MOCK === "1",
+  /** ko 이면 UI 문구를 한국어로(운영자 확인용 개발 스위치). 기본 ja. */
+  lang: process.env.EXPO_PUBLIC_LANG === "ko" ? "ko" : "ja",
   apiUrl: process.env.EXPO_PUBLIC_API_URL ?? "",
   clerkKey: process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY ?? "",
   appVersion: Constants.expoConfig?.version ?? "0.0.0",

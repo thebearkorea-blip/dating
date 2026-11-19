@@ -1,3 +1,6 @@
+import { env } from "@/env";
+import { s } from "@/strings";
+import { CITIES as APP_CITIES } from "@/lib/cities";
 import type { ApiHooks } from "./client";
 import { ApiError, type Api, type Him, type Me, type Memory, type Message, type MessagesPage, type Settings } from "./types";
 
@@ -8,17 +11,27 @@ interface Row extends Message {
   seenAt: number | null;
 }
 
-const ACTIVITY = "台本の読み合わせ中";
-const REPLIES = ["お疲れさま。今日はどんな一日でしたか?", "そうなんですね。もう少し聞かせてください。", "ありがとう。ちょうど台本を読んでいたところです。", "こちらは今日、少し肌寒いです。そちらはどうですか?"];
-const CITIES: Settings["cities"] = [
-  { id: "seoul", label: "ソウル" },
-  { id: "tokyo", label: "東京" },
-  { id: "london", label: "ロンドン" },
-  { id: "new_york", label: "ニューヨーク" },
-  { id: "los_angeles", label: "ロサンゼルス" },
-  { id: "sydney", label: "シドニー" },
-  { id: "other", label: "その他" },
-];
+// 예시 문구: ja 기본, EXPO_PUBLIC_LANG=ko 이면 같은 뜻의 한국어(운영자 확인용)
+const T = env.lang === "ko"
+  ? {
+      activity: "대본 리딩 중",
+      replies: ["수고했어요. 오늘은 어떤 하루였나요?", "그렇군요. 조금 더 들려 주세요.", "고마워요. 마침 대본을 읽고 있던 참이에요.", "여기는 오늘 조금 쌀쌀해요. 그쪽은 어때요?"],
+      hello: ["처음 뵙겠습니다, 연후입니다.", "편지처럼 천천히 이야기할 수 있으면 좋겠어요."],
+      memories: ["커피보다 홍차를 좋아한다", "아침엔 일찍 일어나는 편이다"],
+      tagline: "편지처럼, 천천히 말하는 사람.",
+      position: "배우",
+    }
+  : {
+      activity: "台本の読み合わせ中",
+      replies: ["お疲れさま。今日はどんな一日でしたか?", "そうなんですね。もう少し聞かせてください。", "ありがとう。ちょうど台本を読んでいたところです。", "こちらは今日、少し肌寒いです。そちらはどうですか?"],
+      hello: ["はじめまして、ヨヌです。", "手紙のようにゆっくり、話せたらうれしいです。"],
+      memories: ["コーヒーより紅茶が好き", "朝は早起きするほうだ"],
+      tagline: "手紙のように、ゆっくり話す人。",
+      position: "俳優",
+    };
+const ACTIVITY = T.activity;
+const REPLIES = T.replies;
+const CITIES: Settings["cities"] = APP_CITIES.map(({ id, label }) => ({ id, label }));
 
 const iso = (ms: number) => new Date(ms).toISOString();
 
@@ -53,10 +66,10 @@ export function createMockApi(hooks: ApiHooks): Api {
 
   function seed(t: number) {
     const char = (text: string, mediaId: string | null, at: number): Row => ({ id: nextId(), sender: "char", text, mediaId, at: iso(at), replyTo: null, reactions: {}, deliverAt: at, seenAt: null });
-    rows = [char("はじめまして、ヨヌです。", null, t + 6000), char("手紙のようにゆっくり、話せたらうれしいです。", null, t + 9000), char("", "mock-photo", t + 13000)];
+    rows = [char(T.hello[0], null, t + 6000), char(T.hello[1], null, t + 9000), char("", "mock-photo", t + 13000)];
     memories = [
-      { id: "mem1", fact: "コーヒーより紅茶が好き", learnedAt: iso(t) },
-      { id: "mem2", fact: "朝は早起きするほうだ", learnedAt: iso(t) },
+      { id: "mem1", fact: T.memories[0], learnedAt: iso(t) },
+      { id: "mem2", fact: T.memories[1], learnedAt: iso(t) },
     ];
   }
 
@@ -98,7 +111,7 @@ export function createMockApi(hooks: ApiHooks): Api {
         quota: { limit: 5, left: quotaLeft },
         product: "jp",
         minAppVersion: "0.0.0",
-        character: { name: "ヨヌ", initial: "ヨ", avatarUrl: null, activity: onboarded ? ACTIVITY : "" },
+        character: { name: s.charShort, initial: s.charInitial, avatarUrl: null, activity: onboarded ? ACTIVITY : "" },
       };
       return wait(me);
     },
@@ -158,18 +171,18 @@ export function createMockApi(hooks: ApiHooks): Api {
     async getHim() {
       needOnboarding();
       const him: Him = {
-        name: "ヨヌ",
-        initial: "ヨ",
+        name: s.charShort,
+        initial: s.charInitial,
         avatarUrl: null,
-        aiTag: "AIキャラクター",
-        tagline: "手紙のように、ゆっくり話す人。",
-        debutLine: "放送開始まであと180日",
+        aiTag: s.him.aiTag,
+        tagline: T.tagline,
+        debutLine: s.him.debutIn(180),
         activity: ACTIVITY,
         group: "",
-        position: "俳優",
+        position: T.position,
         age: 34,
-        aboutTitle: "ヨヌについて",
-        aboutBody: "ヨヌはAIキャラクターです。実在の人物ではありません。",
+        aboutTitle: s.him.about,
+        aboutBody: s.him.aboutBody,
         photos: [],
       };
       return wait(him);

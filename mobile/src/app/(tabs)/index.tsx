@@ -8,7 +8,7 @@ import { getLastSeen } from "@/chat/seen";
 import { listTime } from "@/lib/time";
 import { usePushPrompt } from "@/push/usePush";
 import { useApp } from "@/state/AppProvider";
-import { s } from "@/strings.ja";
+import { s } from "@/strings";
 import { fonts, radius, space, typography } from "@/theme/tokens";
 import { useColors } from "@/theme/useTheme";
 import { AppText } from "@/ui/AppText";

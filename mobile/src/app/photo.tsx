@@ -4,7 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useApp } from "@/state/AppProvider";
-import { s } from "@/strings.ja";
+import { s } from "@/strings";
 
 /** 사진 전체 화면. 배경은 항상 어둡게. */
 export default function Photo() {

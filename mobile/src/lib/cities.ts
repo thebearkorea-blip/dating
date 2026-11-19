@@ -1,14 +1,17 @@
 import type { CityId } from "@/api/types";
+import { env } from "@/env";
+
+const ko = env.lang === "ko";
 
 /** 서버가 받는 도시 id(src/app/onboarding/cities.ts 와 같은 값). 표시 이름은 일본어. */
 export const CITIES: { id: CityId; label: string; tz: string }[] = [
-  { id: "seoul", label: "ソウル", tz: "Asia/Seoul" },
-  { id: "tokyo", label: "東京", tz: "Asia/Tokyo" },
-  { id: "london", label: "ロンドン", tz: "Europe/London" },
-  { id: "new_york", label: "ニューヨーク", tz: "America/New_York" },
-  { id: "los_angeles", label: "ロサンゼルス", tz: "America/Los_Angeles" },
-  { id: "sydney", label: "シドニー", tz: "Australia/Sydney" },
-  { id: "other", label: "その他", tz: "UTC" },
+  { id: "seoul", label: ko ? "서울" : "ソウル", tz: "Asia/Seoul" },
+  { id: "tokyo", label: ko ? "도쿄" : "東京", tz: "Asia/Tokyo" },
+  { id: "london", label: ko ? "런던" : "ロンドン", tz: "Europe/London" },
+  { id: "new_york", label: ko ? "뉴욕" : "ニューヨーク", tz: "America/New_York" },
+  { id: "los_angeles", label: ko ? "로스앤젤레스" : "ロサンゼルス", tz: "America/Los_Angeles" },
+  { id: "sydney", label: ko ? "시드니" : "シドニー", tz: "Australia/Sydney" },
+  { id: "other", label: ko ? "기타" : "その他", tz: "UTC" },
 ];
 
 export function deviceTimezone(): string {

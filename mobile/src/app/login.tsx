@@ -3,7 +3,7 @@ import { Pressable, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth, type SignInProvider } from "@/auth/AuthProvider";
-import { s } from "@/strings.ja";
+import { s } from "@/strings";
 import { radius, space } from "@/theme/tokens";
 import { useColors } from "@/theme/useTheme";
 import { AppText } from "@/ui/AppText";

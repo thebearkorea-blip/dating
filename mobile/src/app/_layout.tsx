@@ -6,7 +6,7 @@ import { AuthProvider, useAuth } from "@/auth/AuthProvider";
 import { compareVersions, env } from "@/env";
 import { usePushNavigation } from "@/push/usePush";
 import { AppProvider, useApp } from "@/state/AppProvider";
-import { s } from "@/strings.ja";
+import { s } from "@/strings";
 import { useColors } from "@/theme/useTheme";
 import { Button } from "@/ui/Button";
 import { AppText } from "@/ui/AppText";

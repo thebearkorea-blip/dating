@@ -1,7 +1,7 @@
 import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useApp } from "@/state/AppProvider";
-import { s } from "@/strings.ja";
+import { s } from "@/strings";
 import { space } from "@/theme/tokens";
 import { useColors } from "@/theme/useTheme";
 import { Button } from "@/ui/Button";

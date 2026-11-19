@@ -7,6 +7,7 @@
     "start": "expo start",
     "ios": "expo start --ios",
     "mock": "EXPO_PUBLIC_MOCK=1 expo start --ios",
+    "mock:ko": "EXPO_PUBLIC_MOCK=1 EXPO_PUBLIC_LANG=ko expo start --ios",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

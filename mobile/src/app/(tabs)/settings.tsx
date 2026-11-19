@@ -5,10 +5,11 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import type { Settings } from "@/api/types";
 import { resetLastSeen } from "@/chat/seen";
 import { PAGES, openPage } from "@/lib/links";
+import { env } from "@/env";
 import { dateText } from "@/lib/time";
 import { getPermission, requestAndRegister, type PushPermission } from "@/push/push";
 import { useApp } from "@/state/AppProvider";
-import { s } from "@/strings.ja";
+import { s } from "@/strings";
 import { radius, space } from "@/theme/tokens";
 import { useColors } from "@/theme/useTheme";
 import { AppText } from "@/ui/AppText";
@@ -232,6 +233,11 @@ export default function SettingsScreen() {
         )}
 
         <Button label={s.settings.signOut} kind="secondary" onPress={() => void signOut()} />
+        {env.lang === "ko" ? (
+          <AppText variant="footnote" tone="inkSub" style={{ textAlign: "center" }}>
+            KO 확인용
+          </AppText>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );

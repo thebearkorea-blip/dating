@@ -13,7 +13,7 @@ import { TypingDots } from "@/chat/TypingDots";
 import { useChat, type ChatItem } from "@/chat/useChat";
 import { clock, dayLabel, sameDay } from "@/lib/time";
 import { useApp } from "@/state/AppProvider";
-import { s } from "@/strings.ja";
+import { s } from "@/strings";
 import { radius, space } from "@/theme/tokens";
 import { useColors } from "@/theme/useTheme";
 import { AppText } from "@/ui/AppText";

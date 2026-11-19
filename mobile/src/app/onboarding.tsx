@@ -5,7 +5,7 @@ import { ApiError, type CityId } from "@/api/types";
 import { CITIES, defaultCity, deviceTimezone } from "@/lib/cities";
 import { PAGES, openPage } from "@/lib/links";
 import { useApp } from "@/state/AppProvider";
-import { s } from "@/strings.ja";
+import { s } from "@/strings";
 import { space } from "@/theme/tokens";
 import { useColors } from "@/theme/useTheme";
 import { AppText } from "@/ui/AppText";
