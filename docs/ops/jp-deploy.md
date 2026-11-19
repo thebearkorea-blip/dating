@@ -10,8 +10,9 @@
 | 배포용 작업 폴더 | `.claude/worktrees/jp-deploy`(git worktree, `onday-jp`에 link). 메인 폴더는 `onday`(미국)에 link — 섞지 않는다 |
 | `PRODUCT=jp` 빌드 | 로컬 `next build` 통과, 콘텐츠 `validate` OK(63 files) |
 | 가격 500엔·선톡 cron JP 대상 | 코드 커밋 `8e51262` |
-| Neon DB(jp) | **미생성** — `vercel integration add neon`이 자동 모드 권한 검사에서 거부됨(사용자 승인 필요) |
-| Clerk(jp) | 미생성 |
+| Neon DB(jp) | **생성됨**(사용자 OK 2026-11-19) `neon-onday-jp`, 호스트 `ep-wild-rice-…`(us-east-1, 미국 DB `ep-muddy-brook-…`와 별개). 마이그레이션 0000~0008·`roles.sql` 14문장·콘텐츠 적재(characters ihan·isol·yeonhu, canon 85, media 58) 완료 |
+| Clerk(jp) | **생성됨** `clerk-onday-jp`(개발 인스턴스). 일본어 지역화·LINE·Google 로그인 설정은 대시보드에서(미완) |
+| env(Production·Preview) | `PRODUCT=jp`, `CRON_SECRET`(값은 jp-deploy 폴더 `.data/tmp/jp-cron-secret.txt`), `VAPID_PUBLIC_KEY`·`VAPID_PRIVATE_KEY` 설정됨. 미설정: `VAPID_SUBJECT`, `NEXT_PUBLIC_APP_URL`, `SUPPORT_EMAIL`, `AI_GATEWAY_API_KEY`(없으면 OIDC로 동작, 한도 없음), Stripe 키 |
 | Stripe(jp) | 미생성(미국은 샌드박스 `stripe-citrine-kettle`) |
 | 법정 페이지 | 【要記入】 5곳(`src/app/legal/` tokushoho·terms·PrivacyJa) — 사용자 값 필요 |
 
