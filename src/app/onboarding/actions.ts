@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/auth/index";
 import { getDb } from "@/db/client";
 import { completeOnboardingCore } from "@/engine/app-core";
+import { recordEvent } from "@/engine/events";
+import { CAMPAIGN_CODE_RE, CAMPAIGN_COOKIE } from "./campaign-cookie";
 import { INVITE_COOKIE } from "./invite-cookie";
 
 export async function completeOnboarding(formData: FormData): Promise<void> {
@@ -31,5 +33,10 @@ export async function completeOnboarding(formData: FormData): Promise<void> {
   if (result === "preparing") redirect("/onboarding/preparing");
   if (result === "no_content") redirect("/onboarding?error=no_content");
   if (consumedInvite) jar.delete(INVITE_COOKIE);
+  const campaign = jar.get(CAMPAIGN_COOKIE)?.value;
+  if (campaign) {
+    if (CAMPAIGN_CODE_RE.test(campaign)) await recordEvent(getDb(), user.id, "campaign_signup", { once: "ever", meta: { code: campaign } });
+    jar.delete(CAMPAIGN_COOKIE);
+  }
   redirect("/chat");
 }

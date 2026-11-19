@@ -23,6 +23,9 @@ export const EVENT_KINDS = [
   "data_exported",
   "support_request",
   "reply_reported",
+  "campaign_open",
+  "campaign_signup",
+  "campaign_first_message",
 ] as const;
 export type EventKind = (typeof EVENT_KINDS)[number];
 

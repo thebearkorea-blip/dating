@@ -53,6 +53,29 @@ export async function funnel(db: Db): Promise<{ steps: FunnelStep[]; extra: Reco
   return { steps: computeFunnel(c), extra: c };
 }
 
+/** 캠페인 링크별 열림·가입·첫 메시지(최근 days일, 가입 많은 순). 열림은 행 수, 나머지는 고유 사용자 수. */
+export interface CampaignRow {
+  code: string;
+  opens: number;
+  signups: number;
+  firstMessages: number;
+}
+export async function campaignRows(db: Db, now: Date = new Date(), days = 30): Promise<CampaignRow[]> {
+  const code = sql<string>`${events.meta}->>'code'`;
+  const since = new Date(now.getTime() - days * 86_400_000);
+  const rows = await db
+    .select({
+      code,
+      opens: sql<number>`count(*) filter (where ${events.kind} = 'campaign_open')::int`,
+      signups: sql<number>`count(distinct ${events.userId}) filter (where ${events.kind} = 'campaign_signup')::int`,
+      firstMessages: sql<number>`count(distinct ${events.userId}) filter (where ${events.kind} = 'campaign_first_message')::int`,
+    })
+    .from(events)
+    .where(and(inArray(events.kind, ["campaign_open", "campaign_signup", "campaign_first_message"]), sql`${events.at} >= ${since}`, sql`${code} is not null`))
+    .groupBy(code);
+  return rows.sort((a, b) => b.signups - a.signups || b.opens - a.opens || a.code.localeCompare(b.code));
+}
+
 // ---- 평가 ----
 export interface RatingRow {
   id: string;

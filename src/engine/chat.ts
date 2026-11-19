@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { and, asc, count, desc, eq, gt, inArray, isNull, lt, lte, or } from "drizzle-orm";
 import { bibleSchema, scheduleSchema, type CanonRow, type Group } from "../content/schemas/index.js";
 import type { Db } from "../db/client";
-import { canonFacts, characters, disclosures, growthState, memories, messages, relationships, reviewFindings, users } from "../db/schema/index";
+import { canonFacts, characters, disclosures, events, growthState, memories, messages, relationships, reviewFindings, users } from "../db/schema/index";
 import { complete, CHAT_MODEL, type LlmMessage, type LlmRequest, type LlmResponse } from "../llm/index.js";
 import { trackedLlm } from "../llm/tracked.js";
 import { extractMemories, memoryEvery, memoryFirstAfter, SESSION_GAP_MS } from "../jobs/memory-extract.js";
@@ -243,7 +243,12 @@ export async function recordUserMessage(deps: ChatDeps, userId: string, rawText:
     if (clientId) return { status: "duplicate", relId: null, userMsgId: null };
     throw new Error("메시지 저장 실패");
   }
-  await recordEvent(db, userId, "first_message", { once: "ever", now });
+  if (await recordEvent(db, userId, "first_message", { once: "ever", now })) {
+    // 첫 메시지 때만(매 메시지 아님): 캠페인으로 가입했다면 같은 코드로 기록한다.
+    const [cs] = await db.select({ meta: events.meta }).from(events).where(and(eq(events.userId, userId), eq(events.kind, "campaign_signup"))).limit(1);
+    const code = (cs?.meta as { code?: string } | null)?.code;
+    if (code) await recordEvent(db, userId, "campaign_first_message", { once: "ever", now, meta: { code } });
+  }
   return { status: "ok", relId: rel.id, userMsgId: userMsg.id };
 }
 
