@@ -5,7 +5,7 @@
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",
-    "ios": "expo start --ios",
+    "ios": "expo run:ios",
     "mock": "EXPO_PUBLIC_MOCK=1 expo start --ios",
     "mock:ko": "EXPO_PUBLIC_MOCK=1 EXPO_PUBLIC_LANG=ko expo start --ios",
     "typecheck": "tsc --noEmit"

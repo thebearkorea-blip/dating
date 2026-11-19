@@ -1,9 +1,10 @@
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { Alert, Linking, Pressable, ScrollView, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { Settings } from "@/api/types";
 import { resetLastSeen } from "@/chat/seen";
+import { onTour } from "@/dev/tour";
 import { PAGES, openPage } from "@/lib/links";
 import { env } from "@/env";
 import { dateText } from "@/lib/time";
@@ -32,6 +33,15 @@ export default function SettingsScreen() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [perm, setPerm] = useState<PushPermission | null>(null);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+
+  // 캡처용 순회(mock tour): 맨 아래로 스크롤.
+  useEffect(() => {
+    if (!env.mockTour) return;
+    return onTour((e) => {
+      if (e === "scrollEnd") scrollRef.current?.scrollToEnd({ animated: false });
+    });
+  }, []);
 
   const apply = (v: Settings) => {
     setSt(v);
@@ -101,7 +111,7 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: c.bg }}>
-      <ScrollView contentContainerStyle={{ padding: space[4], gap: space[5] }} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scrollRef} contentContainerStyle={{ padding: space[4], gap: space[5] }} keyboardShouldPersistTaps="handled">
         <AppText variant="largeTitle" bold accessibilityRole="header">
           {s.settings.title}
         </AppText>

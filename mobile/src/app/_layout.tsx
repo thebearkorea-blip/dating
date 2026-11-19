@@ -3,6 +3,7 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider, useAuth } from "@/auth/AuthProvider";
+import { Tour } from "@/dev/tour";
 import { compareVersions, env } from "@/env";
 import { usePushNavigation } from "@/push/usePush";
 import { AppProvider, useApp } from "@/state/AppProvider";
@@ -37,6 +38,8 @@ function Gate() {
   }
 
   return (
+    <>
+    {env.mockTour ? <Tour /> : null}
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
       <Stack.Protected guard={!isSignedIn}>
         <Stack.Screen name="login" />
@@ -57,6 +60,7 @@ function Gate() {
         <Stack.Screen name="delete-account" options={{ presentation: "modal" }} />
       </Stack.Protected>
     </Stack>
+    </>
   );
 }
 

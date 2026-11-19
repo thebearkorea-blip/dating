@@ -20,6 +20,13 @@ const T = env.lang === "ko"
       memories: ["커피보다 홍차를 좋아한다", "아침엔 일찍 일어나는 편이다"],
       tagline: "편지처럼, 천천히 말하는 사람.",
       position: "배우",
+      name: "유나",
+      history: {
+        yesterday: ["안녕하세요, 어제 이야기 즐거웠어요.", "오늘은 대본을 조금 더 읽어 볼 생각이에요.", "좋아요, 천천히 읽고 오세요.", "고마워요. 다녀와서 이야기해요."],
+        today: ["좋은 아침이에요.", "아침에 홍차를 한 잔 마셨어요.", "공기가 좋아서 산책을 했어요.", "고마워요. 내일도 가 볼 생각이에요.", "오늘도 수고했어요. 푹 쉬어요."],
+        quote: "아침 산책, 좋네요.",
+        memory: "아침 산책을 좋아한다",
+      },
     }
   : {
       activity: "台本の読み合わせ中",
@@ -28,6 +35,13 @@ const T = env.lang === "ko"
       memories: ["コーヒーより紅茶が好き", "朝は早起きするほうだ"],
       tagline: "手紙のように、ゆっくり話す人。",
       position: "俳優",
+      name: "ユナ",
+      history: {
+        yesterday: ["こんにちは、昨日はお話できて楽しかったです。", "今日は台本をもう少し読んでみるつもりです。", "いいですね、ゆっくり読んできてください。", "ありがとう。戻ったらまたお話しましょう。"],
+        today: ["おはようございます。", "朝、紅茶を一杯飲みました。", "空気が気持ちよくて、散歩をしました。", "ありがとう。明日も行くつもりです。", "今日もお疲れさま。ゆっくり休んでください。"],
+        quote: "朝の散歩、いいですね。",
+        memory: "朝の散歩が好き",
+      },
     };
 const ACTIVITY = T.activity;
 const REPLIES = T.replies;
@@ -37,9 +51,10 @@ const iso = (ms: number) => new Date(ms).toISOString();
 
 export function createMockApi(hooks: ApiHooks): Api {
   let seq = 1;
-  let underage = false;
-  let onboarded = false;
-  let displayName = "";
+  const start = env.mockStart;
+  let underage = start === "blocked";
+  let onboarded = start === "home" || start === "empty" || start === "update";
+  let displayName = onboarded ? T.name : "";
   let city: Settings["city"] = "tokyo";
   let timezone = "Asia/Tokyo";
   let pushWindow = { start: "09:00", end: "23:00" };
@@ -72,6 +87,36 @@ export function createMockApi(hooks: ApiHooks): Api {
       { id: "mem2", fact: T.memories[1], learnedAt: iso(t) },
     ];
   }
+
+  /** 화면 캡처용 대화 이력: 어제 4개 + 오늘 6개(그의 연속 말풍선, 내 말풍선·읽음, 인용 답장, 반응, 사진 자리). 전부 이미 도착한 상태. */
+  function seedHistory(now: number) {
+    const d = new Date(now);
+    const today0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    const min = 60000;
+    const { yesterday: y, today: t, quote } = T.history;
+    const row = (sender: "char" | "user", text: string, at: number, extra: Partial<Row> = {}): Row => ({ id: nextId(), sender, text, mediaId: null, at: iso(at), replyTo: null, reactions: {}, deliverAt: at, seenAt: sender === "user" ? at + min : null, ...extra });
+    const y0 = today0 - 5 * 60 * min;
+    const a = row("char", y[0], y0);
+    const b = row("char", y[1], y0 + min);
+    const c = row("user", y[2], y0 + 5 * min);
+    const e = row("char", y[3], y0 + 8 * min);
+    const t0 = Math.min(today0 + 8 * 60 * min, now - 60 * min);
+    const t1 = row("char", t[0], t0);
+    const t2 = row("char", t[1], t0 + min, { reactions: { user: "❤️" } });
+    const t3 = row("char", t[2], t0 + 2 * min);
+    const t4 = row("char", "", t0 + 3 * min, { mediaId: "mock-photo" });
+    const t5 = row("user", quote, t0 + 6 * min);
+    const t6 = row("char", t[3], t0 + 9 * min, { replyTo: { id: t5.id, sender: "user", text: quote, mediaId: null } });
+    const t7 = row("user", t[4], t0 + 20 * min);
+    rows = [a, b, c, e, t1, t2, t3, t4, t5, t6, t7];
+    memories = [
+      { id: "mem1", fact: T.memories[0], learnedAt: iso(t0) },
+      { id: "mem2", fact: T.memories[1], learnedAt: iso(t0) },
+      { id: "mem3", fact: T.history.memory, learnedAt: iso(t0) },
+    ];
+  }
+
+  if (start === "home") seedHistory(Date.now());
 
   function toMessage(r: Row, now: number, lastMineId: string | null): Message {
     const { deliverAt: _d, seenAt, ...m } = r;
@@ -110,7 +155,7 @@ export function createMockApi(hooks: ApiHooks): Api {
         plan: "free",
         quota: { limit: 5, left: quotaLeft },
         product: "jp",
-        minAppVersion: "0.0.0",
+        minAppVersion: start === "update" ? "99.0.0" : "0.0.0",
         character: { name: s.charShort, initial: s.charInitial, avatarUrl: null, activity: onboarded ? ACTIVITY : "" },
       };
       return wait(me);

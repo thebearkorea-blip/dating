@@ -31,7 +31,7 @@ WebBrowser.maybeCompleteAuthSession();
 const STRATEGY = { google: "oauth_google", line: "oauth_line" } as const;
 
 function MockAuth({ children }: { children: ReactNode }) {
-  const [signedIn, setSignedIn] = useState(false);
+  const [signedIn, setSignedIn] = useState(env.mockStart !== null);
   const signIn = useCallback(async () => setSignedIn(true), []);
   const signOut = useCallback(async () => setSignedIn(false), []);
   const getToken = useCallback(async () => (signedIn ? "mock-token" : null), [signedIn]);

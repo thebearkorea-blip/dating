@@ -3,12 +3,14 @@ import { Alert } from "react-native";
 import { router } from "expo-router";
 import * as Notifications from "expo-notifications";
 import type { Api } from "@/api/types";
+import { env } from "@/env";
 import { s } from "@/strings";
 import { getPermission, markAsked, registerToken, requestAndRegister, wasAsked } from "./push";
 
 /** 대화 목록 첫 진입: 허용 상태면 토큰만 갱신, 한 번도 안 물었으면 안내 상자 → OS 권한 요청. */
 export function usePushPrompt(api: Api) {
   useEffect(() => {
+    if (env.mock) return; // mock 은 안내 상자가 화면 캡처를 가리므로 건너뛴다
     let live = true;
     (async () => {
       const perm = await getPermission();

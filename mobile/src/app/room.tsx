@@ -11,6 +11,8 @@ import { MessageMenu } from "@/chat/MessageMenu";
 import { setLastSeen } from "@/chat/seen";
 import { TypingDots } from "@/chat/TypingDots";
 import { useChat, type ChatItem } from "@/chat/useChat";
+import { onTour } from "@/dev/tour";
+import { env } from "@/env";
 import { clock, dayLabel, sameDay } from "@/lib/time";
 import { useApp } from "@/state/AppProvider";
 import { s } from "@/strings";
@@ -41,6 +43,17 @@ export default function Room() {
 
   // 최신이 아래로 오도록 뒤집은 목록(inverted FlatList).
   const data = [...chat.items].reverse();
+
+  // 캡처용 순회(mock tour): 마지막 "그의" 말풍선 메뉴 열기/닫기.
+  const itemsRef = useRef(chat.items);
+  itemsRef.current = chat.items;
+  useEffect(() => {
+    if (!env.mockTour) return;
+    return onTour((e) => {
+      if (e === "menuOpen") setMenuItem([...itemsRef.current].reverse().find((m) => m.sender !== "user") ?? null);
+      else if (e === "menuClose") setMenuItem(null);
+    });
+  }, []);
 
   useEffect(() => {
     const lastServer = [...chat.items].reverse().find((m) => !m.local);
