@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { ApiError } from "@/api/types";
+import { ApiError, type CityId } from "@/api/types";
+import { CITIES, defaultCity, deviceTimezone } from "@/lib/cities";
 import { PAGES, openPage } from "@/lib/links";
 import { useApp } from "@/state/AppProvider";
 import { s } from "@/strings.ja";
@@ -17,6 +18,8 @@ import { TextField } from "@/ui/TextField";
 export default function Onboarding() {
   const c = useColors();
   const { api, refreshMe } = useApp();
+  const [tz] = useState(deviceTimezone);
+  const [city, setCity] = useState<CityId>(() => defaultCity(deviceTimezone()));
   const [name, setName] = useState("");
   const [year, setYear] = useState("");
   const [ai, setAi] = useState(false);
@@ -32,7 +35,7 @@ export default function Onboarding() {
     setError(null);
     setBusy(true);
     try {
-      await api.postOnboarding({ displayName: name.trim(), city: "tokyo", timezone: "Asia/Tokyo", birthYear, aiNotice: ai, terms, aiTransferConsent: send });
+      await api.postOnboarding({ displayName: name.trim(), city, timezone: tz, birthYear, aiNotice: ai, terms, aiTransferConsent: send });
       await refreshMe();
     } catch (e) {
       // 403 underage 는 AppProvider 가 차단 화면으로 바꾼다.
@@ -52,6 +55,20 @@ export default function Onboarding() {
           <AppText tone="inkSub">{s.onboarding.lead}</AppText>
           <TextField label={s.onboarding.name} value={name} onChangeText={setName} maxLength={40} autoCorrect={false} />
           <TextField label={s.onboarding.birthYear} value={year} onChangeText={setYear} placeholder={s.onboarding.birthYearPlaceholder} keyboardType="number-pad" maxLength={4} />
+          <View style={{ gap: space[1] }}>
+            <AppText variant="footnote" tone="inkSub">
+              {s.onboarding.city}
+            </AppText>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
+              {CITIES.map((ct) => (
+                <Pressable key={ct.id} accessibilityRole="button" accessibilityState={{ selected: city === ct.id }} onPress={() => setCity(ct.id)} style={{ paddingHorizontal: space[3], height: 36, borderRadius: 18, justifyContent: "center", backgroundColor: city === ct.id ? c.accent : c.surface2 }}>
+                  <AppText variant="footnote" tone={city === ct.id ? "onAccent" : "ink"}>
+                    {ct.label}
+                  </AppText>
+                </Pressable>
+              ))}
+            </View>
+          </View>
           <NoticeBox title={s.onboarding.aiTitle}>{s.onboarding.aiBody}</NoticeBox>
           <CheckRow label={s.onboarding.aiCheck} checked={ai} onChange={setAi} />
           <NoticeBox title={s.onboarding.sendTitle}>{s.onboarding.sendBody}</NoticeBox>

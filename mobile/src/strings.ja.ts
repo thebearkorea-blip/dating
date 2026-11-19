@@ -33,6 +33,19 @@ export const s = {
     mockNote: "開発用の仮ログインです。",
   },
 
+  // 通知
+  push: {
+    title: "通知について",
+    body: "ヨヌからのメッセージを通知でお知らせします。",
+    allow: "通知をオンにする",
+    later: "あとで",
+    settingsRow: "通知",
+    settingsOn: "オン",
+    settingsEnable: "通知をオンにする",
+    settingsDenied: "iPhoneの設定アプリで通知を許可してください。",
+    settingsOpen: "設定を開く",
+  },
+
   // 온보딩
   onboarding: {
     title: "はじめまして",
@@ -40,6 +53,7 @@ export const s = {
     name: "彼になんて呼んでほしいですか?",
     birthYear: "生まれ年",
     birthYearPlaceholder: "例：1995",
+    city: "お住まいの都市",
     aiTitle: "ヨヌはAIキャラクターです",
     aiBody: "ヨヌは実在の人物ではなく、AIキャラクターです。メッセージはすべてAIが書いています。聞かれれば、いつでもそう答えます。",
     aiCheck: "ヨヌがAIキャラクターであることを理解しました",

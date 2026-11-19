@@ -70,6 +70,12 @@ export function createHttpApi(baseUrl: string, getToken: TokenGetter, hooks: Api
     deleteAccount: async () => {
       await call("DELETE", "/account");
     },
+    putPushToken: async (token) => {
+      await call("POST", "/push-token", { token });
+    },
+    deletePushToken: async (token) => {
+      await call("DELETE", "/push-token", { token });
+    },
     mediaSource: async (mediaId) => ({ uri: `${root}/api/media/${id(mediaId)}`, headers: await headers(false) }),
   };
 }

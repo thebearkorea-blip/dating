@@ -212,6 +212,8 @@ export function createMockApi(hooks: ApiHooks): Api {
       quotaLeft = 5;
       return wait(undefined);
     },
+    putPushToken: () => wait(undefined),
+    deletePushToken: () => wait(undefined),
     mediaSource: () => Promise.resolve(null),
   };
 }

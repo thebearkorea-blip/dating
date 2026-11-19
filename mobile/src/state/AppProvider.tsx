@@ -4,6 +4,7 @@ import { createMockApi } from "@/api/mock";
 import { ApiError, type Api, type Me } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
 import { env } from "@/env";
+import { unregisterToken } from "@/push/push";
 
 interface AppState {
   api: Api;
@@ -53,9 +54,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [api]);
 
+  // 푸시 토큰 삭제(토큰이 유효할 때) → 로그아웃 순서. 삭제 실패는 로그아웃을 막지 않는다.
   const signOut = useCallback(async () => {
+    await unregisterToken(api);
     await auth.signOut();
-  }, [auth]);
+  }, [api, auth]);
 
   useEffect(() => {
     if (auth.isSignedIn) void refreshMe();

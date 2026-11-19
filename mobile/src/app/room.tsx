@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
+import { setRoomVisible } from "@/push/push";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Bubble } from "@/chat/Bubble";
 import { Composer } from "@/chat/Composer";
@@ -30,6 +31,13 @@ export default function Room() {
   const [replyTo, setReplyTo] = useState<ChatItem | null>(null);
   const [copied, setCopied] = useState(false);
   const listRef = useRef<FlatList<ChatItem>>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      setRoomVisible(true);
+      return () => setRoomVisible(false);
+    }, []),
+  );
 
   // 최신이 아래로 오도록 뒤집은 목록(inverted FlatList).
   const data = [...chat.items].reverse();

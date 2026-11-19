@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider, useAuth } from "@/auth/AuthProvider";
 import { compareVersions, env } from "@/env";
+import { usePushNavigation } from "@/push/usePush";
 import { AppProvider, useApp } from "@/state/AppProvider";
 import { s } from "@/strings.ja";
 import { useColors } from "@/theme/useTheme";
@@ -12,13 +13,15 @@ import { AppText } from "@/ui/AppText";
 
 function Gate() {
   const c = useColors();
-  const { isSignedIn } = useAuth();
+  const { isSignedIn, isLoaded } = useAuth();
   const { me, underage, needsOnboarding, loadFailed, refreshMe } = useApp();
 
   const updateRequired = !!me && compareVersions(env.appVersion, me.minAppVersion) < 0;
   const ready = isSignedIn && !underage && me !== null;
 
-  if (isSignedIn && !underage && me === null) {
+  usePushNavigation(ready && !updateRequired && !needsOnboarding);
+
+  if (!isLoaded || (isSignedIn && !underage && me === null)) {
     return (
       <View style={{ flex: 1, backgroundColor: c.bg, alignItems: "center", justifyContent: "center", gap: 16, padding: 24 }}>
         {loadFailed ? (

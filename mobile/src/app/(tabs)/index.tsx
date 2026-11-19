@@ -6,6 +6,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import type { Message, MessagesPage } from "@/api/types";
 import { getLastSeen } from "@/chat/seen";
 import { listTime } from "@/lib/time";
+import { usePushPrompt } from "@/push/usePush";
 import { useApp } from "@/state/AppProvider";
 import { s } from "@/strings.ja";
 import { fonts, radius, space, typography } from "@/theme/tokens";
@@ -23,6 +24,7 @@ export default function TalkList() {
   const c = useColors();
   const { api, me } = useApp();
   const [page, setPage] = useState<MessagesPage | null>(null);
+  usePushPrompt(api);
 
   useFocusEffect(
     useCallback(() => {

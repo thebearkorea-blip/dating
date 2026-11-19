@@ -6,8 +6,8 @@ import { AppText } from "./AppText";
 export function Avatar({ initial, size = 48 }: { initial: string; size?: number }) {
   const c = useColors();
   return (
-    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.accent, alignItems: "center", justifyContent: "center" }}>
-      <AppText tone="onAccent" bold style={{ fontSize: size * 0.42, lineHeight: size * 0.6 }}>
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.avatar, alignItems: "center", justifyContent: "center" }}>
+      <AppText tone="onAvatar" bold style={{ fontSize: size * 0.42, lineHeight: size * 0.6 }}>
         {initial}
       </AppText>
     </View>

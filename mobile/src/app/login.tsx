@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -13,9 +14,25 @@ import { NoticeBox } from "@/ui/NoticeBox";
 export default function Login() {
   const c = useColors();
   const { signIn, isMock } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+
+  // 취소는 signIn 이 조용히 끝낸다. 실패(LINE 이 대시보드에 없을 때 포함)는 모두 일반 오류 문구.
+  const run = async (p: SignInProvider) => {
+    if (busy) return;
+    setBusy(true);
+    setError(false);
+    try {
+      await signIn(p);
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const btn = (p: SignInProvider, label: string, bg: string, fg: string, icon?: "logo-apple" | "logo-google") => (
-    <Pressable key={p} accessibilityRole="button" accessibilityLabel={label} onPress={() => void signIn(p)} style={({ pressed }) => ({ height: 52, borderRadius: radius.field, backgroundColor: bg, borderWidth: p === "apple" ? 0 : 1, borderColor: c.line, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space[2], opacity: pressed ? 0.8 : 1 })}>
+    <Pressable key={p} accessibilityRole="button" accessibilityLabel={label} disabled={busy} onPress={() => void run(p)} style={({ pressed }) => ({ height: 52, borderRadius: radius.field, backgroundColor: bg, borderWidth: p === "apple" ? 0 : 1, borderColor: c.line, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space[2], opacity: pressed || busy ? 0.6 : 1 })}>
       {icon ? <Ionicons name={icon} size={20} color={fg} /> : null}
       <AppText variant="headline" bold style={{ color: fg }}>
         {label}
@@ -38,6 +55,11 @@ export default function Login() {
         {btn("apple", s.login.apple, c.ink, c.bg, "logo-apple")}
         {btn("line", s.login.line, c.surface, c.ink)}
         {btn("google", s.login.google, c.surface, c.ink, "logo-google")}
+        {error ? (
+          <AppText tone="danger" accessibilityLiveRegion="polite" style={{ textAlign: "center" }}>
+            {s.common.error}
+          </AppText>
+        ) : null}
         {isMock ? <NoticeBox>{s.login.mockNote}</NoticeBox> : null}
       </View>
     </SafeAreaView>

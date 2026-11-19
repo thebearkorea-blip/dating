@@ -8,8 +8,21 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.example.onday"
+      "bundleIdentifier": "com.example.onday",
+      "usesAppleSignIn": true
     },
-    "plugins": ["expo-router"]
+    "plugins": [
+      "expo-router",
+      "@clerk/expo",
+      "expo-secure-store",
+      "expo-web-browser",
+      "expo-apple-authentication",
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": true
+        }
+      ]
+    ]
   }
 }

@@ -1,11 +1,12 @@
 import { useCallback, useState, type ReactNode } from "react";
-import { Alert, Pressable, ScrollView, View } from "react-native";
+import { Alert, Linking, Pressable, ScrollView, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { Settings } from "@/api/types";
 import { resetLastSeen } from "@/chat/seen";
 import { PAGES, openPage } from "@/lib/links";
 import { dateText } from "@/lib/time";
+import { getPermission, requestAndRegister, type PushPermission } from "@/push/push";
 import { useApp } from "@/state/AppProvider";
 import { s } from "@/strings.ja";
 import { radius, space } from "@/theme/tokens";
@@ -29,6 +30,7 @@ export default function SettingsScreen() {
   const [max, setMax] = useState(2);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const [perm, setPerm] = useState<PushPermission | null>(null);
 
   const apply = (v: Settings) => {
     setSt(v);
@@ -42,6 +44,7 @@ export default function SettingsScreen() {
   useFocusEffect(
     useCallback(() => {
       api.getSettings().then(apply).catch(() => {});
+      getPermission().then(setPerm).catch(() => {});
     }, [api]),
   );
 
@@ -57,6 +60,13 @@ export default function SettingsScreen() {
     } finally {
       setBusy(false);
     }
+  };
+
+  const enablePush = () => {
+    if (perm === "denied") return void Linking.openSettings();
+    requestAndRegister(api)
+      .then(() => getPermission().then(setPerm))
+      .catch(() => {});
   };
 
   const deleteConversations = () =>
@@ -146,6 +156,22 @@ export default function SettingsScreen() {
                   <AppText variant="headline">＋</AppText>
                 </Pressable>
               </View>
+              {perm !== null ? (
+                perm === "granted" ? (
+                  <AppText variant="footnote" tone="inkSub">
+                    {s.push.settingsRow}：{s.push.settingsOn}
+                  </AppText>
+                ) : (
+                  <>
+                    {perm === "denied" ? (
+                      <AppText variant="footnote" tone="inkSub">
+                        {s.push.settingsDenied}
+                      </AppText>
+                    ) : null}
+                    <Button label={perm === "denied" ? s.push.settingsOpen : s.push.settingsEnable} kind="secondary" onPress={enablePush} />
+                  </>
+                )
+              ) : null}
               {note ? (
                 <AppText variant="footnote" tone={note === s.settings.saved ? "inkSub" : "danger"} accessibilityLiveRegion="polite">
                   {note}

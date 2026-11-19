@@ -137,6 +137,9 @@ export interface Api {
   patchSettings(patch: SettingsPatch): Promise<Settings>;
   deleteConversations(): Promise<void>;
   deleteAccount(): Promise<void>;
+  /** Expo 푸시 토큰 등록·삭제(mock 은 아무것도 하지 않는다) */
+  putPushToken(token: string): Promise<void>;
+  deletePushToken(token: string): Promise<void>;
   /** 사진 말풍선·전체 화면용 이미지 소스. mock 은 null(자리 표시 상자). */
   mediaSource(mediaId: string): Promise<{ uri: string; headers?: Record<string, string> } | null>;
 }
