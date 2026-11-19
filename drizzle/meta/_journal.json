@@ -64,6 +64,13 @@
       "when": 1794883148808,
       "tag": "0008_stripe_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795070906116,
+      "tag": "0009_push_kind",
+      "breakpoints": true
     }
   ]
 }

@@ -73,6 +73,7 @@ const calls = async (): Promise<Call[]> => {
     settings: await import(`${V1}/settings/route.js`),
     conversations: await import(`${V1}/conversations/route.js`),
     account: await import(`${V1}/account/route.js`),
+    pushToken: await import(`${V1}/push-token/route.js`),
   };
   return [
     ["GET me", () => m.me.GET()],
@@ -89,6 +90,8 @@ const calls = async (): Promise<Call[]> => {
     ["PATCH settings", () => m.settings.PATCH(req("PATCH", { pushMax: 1 }))],
     ["DELETE conversations", () => m.conversations.DELETE()],
     ["DELETE account", () => m.account.DELETE()],
+    ["POST push-token", () => m.pushToken.POST(req("POST", { token: "ExponentPushToken[abc]" }))],
+    ["DELETE push-token", () => m.pushToken.DELETE(req("DELETE", { token: "ExponentPushToken[abc]" }))],
   ];
 };
 

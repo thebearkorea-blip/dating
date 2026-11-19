@@ -147,13 +147,14 @@ export const platformIdentities = personal.table("platform_identities", {
   claimedAt: timestamp("claimed_at", { withTimezone: true }),
 });
 
-/** Web Push 구독(브라우저당 1행). endpoint가 유일 키. */
+/** 푸시 대상(기기·브라우저당 1행). endpoint가 유일 키. kind=web: Web Push 구독(p256dh·auth 필수). kind=expo: endpoint = Expo 푸시 토큰, p256dh·auth 없음. */
 export const pushSubscriptions = personal.table("push_subscriptions", {
   id: uuid("id").primaryKey().defaultRandom(),
   userId: uuid("user_id").notNull().references(() => users.id),
+  kind: text("kind").notNull().default("web"),
   endpoint: text("endpoint").notNull().unique(),
-  p256dh: text("p256dh").notNull(),
-  auth: text("auth").notNull(),
+  p256dh: text("p256dh"),
+  auth: text("auth"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
