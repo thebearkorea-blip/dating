@@ -19,3 +19,4 @@
 | 2026-11-14 | Q3 persona 커밋 | — | 변경 없음 | persona에 앞으로 24시간 일정 섹션(Q3). GitHub Actions 15분 선톡 틱 가동 | Next 16 |
 | 2026-11-15 | 7460ba0 | — | 변경 없음 | u3(즉시 표시·after)·F7(연속 메시지)·대화 중 0~2분·함수 리전 iad1. Vercel CLI 로그아웃 사고(샌드박스가 auth.json 쓰기 거부) → 샌드박스 밖 `vercel login`으로 복구 | Next 16 |
 | 2026-11-15 | 2a27c41 + 한국어 고정문장 | — | 변경 없음 | 답장 지연 0(대화 중·첫 3개), persona 현재 시각(Q4), 채팅창 시각·날짜 구분선, 한도·장애 고정 문장 한국어(Q5). 배포본 답장 15~20초 도착 확인 | Next 16 |
+| 2026-11-19 | 3955b87 | — (Neon 0006→0009 전 사용자 1·entitlements 1행, down SQL 0007·0008·0009 있음) | Neon 0007·0008·0009 (+roles.sql, 기존 역할 3개 "이미 있음"은 정상) | 제품 완성도 A + B1 Stripe 결제(테스트 모드 코드, 운영 Stripe 키 없음 → 운영 Subscribe는 아직 오류) + 가격 $3·앱 API v1·네이티브 푸시 서버. 배포 https://onday-m6wn7q6fv-easyonechon.vercel.app → 별칭 onday-blush. 확인: /api/health 200 ok, /·/sign-in·/paywall·/support 200, /settings·/chat 비로그인 → /sign-in 리다이렉트, /api/stripe/portal 비로그인 307 /sign-in, 웹훅 서명 없음 400. 로그인 화면 실화면은 로컬(PGlite)에서만 확인 | Next 16 |
