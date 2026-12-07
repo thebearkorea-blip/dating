@@ -1,0 +1,1 @@
+ALTER TABLE "billing"."llm_usage" ADD COLUMN "cache_write" integer DEFAULT 0 NOT NULL;

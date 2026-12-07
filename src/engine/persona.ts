@@ -36,7 +36,7 @@ export interface PersonaPrompt {
   tokens_estimate: number;
 }
 
-const CANON_LIMIT = 30;
+const CANON_LIMIT = 80;
 
 /** voice.md에서 검수 기록 절(## 7.)부터는 뺀다. */
 function voiceRules(md: string): string {

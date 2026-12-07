@@ -31,6 +31,7 @@ export async function completeTracked(
         input: res.usage.inputTokens,
         output: res.usage.outputTokens,
         cacheRead: res.usage.cacheReadTokens ?? 0,
+        cacheWrite: res.usage.cacheWriteTokens ?? 0,
         costUsd: estimateCostUsd(res.model, res.usage),
         at: ctx.now ?? new Date(),
       });

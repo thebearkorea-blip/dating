@@ -26,9 +26,10 @@ describe("buildPersona", () => {
     expect(build(1).cacheable_prefix).toBe(build(5).cacheable_prefix);
   });
 
-  it("includes only the 30 most recent canon rows", () => {
-    const p = build(2).cacheable_prefix;
-    expect(p.split("\n").filter((l) => l.startsWith("- [2026-10-")).length).toBe(30);
+  it("includes only the 80 most recent canon rows", () => {
+    const many = Array.from({ length: 100 }, (_, i) => ({ ...canon[0]!, fact: `fact number ${i}` }));
+    const p = buildPersona({ bible, voiceMd, canon: many, activity: act(2), stage: 2 }).cacheable_prefix;
+    expect(p.split("\n").filter((l) => l.startsWith("- [2026-10-")).length).toBe(80);
   });
 
   it("contains no model strings", () => {

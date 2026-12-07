@@ -33,6 +33,7 @@ export const llmUsage = billing.table("llm_usage", {
   input: integer("input").notNull().default(0),
   output: integer("output").notNull().default(0),
   cacheRead: integer("cache_read").notNull().default(0),
+  cacheWrite: integer("cache_write").notNull().default(0),
   costUsd: doublePrecision("cost_usd").notNull().default(0),
   at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
 });
